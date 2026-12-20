@@ -1,0 +1,327 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,maximum-scale=1,user-scalable=no">
+<title>StretchBot</title>
+<script src="https://telegram.org/js/telegram-web-app.js"></script>
+<style>
+:root{
+  --bg:var(--tg-theme-secondary-bg-color,#0e1013);
+  --card:var(--tg-theme-section-bg-color,var(--tg-theme-bg-color,#1b1e24));
+  --text:var(--tg-theme-text-color,#eceef1);
+  --hint:var(--tg-theme-hint-color,#8a909a);
+  --accent:var(--tg-theme-button-color,#3d8bfd);
+  --accent-text:var(--tg-theme-button-text-color,#fff);
+  --head:var(--tg-theme-section-header-text-color,var(--tg-theme-hint-color,#8a909a));
+  --danger:var(--tg-theme-destructive-text-color,#ef5350);
+  --line:rgba(128,128,128,.18);
+  --soft:rgba(128,128,128,.12);
+}
+*{box-sizing:border-box;-webkit-tap-highlight-color:transparent}
+html,body{margin:0;background:var(--bg);color:var(--text)}
+body{font:15px/1.35 -apple-system,BlinkMacSystemFont,"SF Pro Text","Segoe UI",Roboto,sans-serif;padding:14px 14px 96px}
+button{font:inherit;color:inherit;cursor:pointer}
+h1{font-size:24px;margin:4px 4px 2px;font-weight:700;letter-spacing:-.01em}
+.lead{color:var(--hint);margin:0 4px 6px;font-size:14px}
+.sec{margin:22px 0 7px 14px;font-size:12.5px;text-transform:uppercase;letter-spacing:.05em;color:var(--head);font-weight:600}
+.card{background:var(--card);border-radius:14px;overflow:hidden}
+.row{display:flex;align-items:center;gap:12px;padding:12px 14px;min-height:58px;width:100%;border:0;background:none;text-align:left}
+.row+.row{border-top:1px solid var(--line)}
+.emo{font-size:27px;width:38px;text-align:center;flex:none}
+.grow{flex:1;min-width:0}
+.title{font-weight:600}
+.sub{color:var(--hint);font-size:13px;margin-top:1px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.chev{color:var(--hint);font-size:22px;flex:none;opacity:.7}
+.off .emo,.off .title{opacity:.45}
+.sw{position:relative;width:51px;height:31px;flex:none;border:0;border-radius:31px;background:var(--soft);transition:.2s;padding:0}
+.sw::after{content:"";position:absolute;top:2px;left:2px;width:27px;height:27px;border-radius:50%;background:#fff;box-shadow:0 2px 4px rgba(0,0,0,.25);transition:.2s}
+.sw.on{background:#34c759}.sw.on::after{left:22px}
+.pad{padding:14px}
+.seg{display:flex;background:var(--soft);border-radius:10px;padding:3px;gap:2px}
+.seg button{flex:1;border:0;background:none;padding:8px 2px;border-radius:8px;font-size:13.5px;font-weight:500}
+.seg button.on{background:var(--card);box-shadow:0 1px 4px rgba(0,0,0,.25);font-weight:650}
+.chips{display:flex;flex-wrap:wrap;gap:8px}
+.chip{border:1px solid var(--line);background:none;border-radius:999px;padding:7px 13px;font-size:14px}
+.chip.on{background:var(--accent);color:var(--accent-text);border-color:var(--accent);font-weight:600}
+.big{font-size:30px;font-weight:750;text-align:center;margin:12px 0 6px;letter-spacing:-.02em}
+.big small{font-size:15px;color:var(--hint);font-weight:500;display:block;margin-top:2px;letter-spacing:0}
+input[type=range]{width:100%;accent-color:var(--accent);margin:8px 0 14px;height:28px}
+input[type=time],input[type=text]{background:var(--soft);color:var(--text);border:0;border-radius:10px;padding:10px 11px;font:inherit;width:100%;outline:none;-webkit-appearance:none;min-height:42px}
+input:focus{box-shadow:0 0 0 2px var(--accent)}
+.hours{display:grid;grid-template-columns:1fr 1fr;gap:10px;margin-bottom:12px}
+.lbl{font-size:12.5px;color:var(--hint);margin:0 0 5px 3px}
+.stepper{display:flex;align-items:center;justify-content:center;gap:26px;margin:6px 0 2px}
+.stepper button{width:46px;height:46px;border-radius:50%;border:0;background:var(--soft);font-size:24px;font-weight:500}
+.stepper .val{font-size:30px;font-weight:750;min-width:60px;text-align:center}
+.days{display:flex;justify-content:space-between;gap:4px}
+.day{width:40px;height:40px;border-radius:50%;border:0;background:var(--soft);font-weight:650;font-size:14px}
+.day.on{background:var(--accent);color:var(--accent-text)}
+.preview{padding:12px 14px;border-top:1px solid var(--line);font-size:13.5px}
+.preview b{font-weight:650}
+.preview .t{color:var(--hint);margin-top:3px;line-height:1.5}
+.name{display:flex;gap:10px}
+.name input:first-child{width:56px;text-align:center;font-size:22px;padding:6px}
+.danger{color:var(--danger);text-align:center;width:100%;border:0;background:none;padding:15px;font-weight:600}
+.addrow{color:var(--accent);font-weight:600}
+.grid{display:grid;grid-template-columns:1fr 1fr;gap:10px}
+.tile{background:var(--card);border-radius:14px;padding:16px 10px;text-align:center;border:0}
+.tile .emo{width:auto;font-size:32px}
+.tile .title{margin-top:6px}
+.tile .sub{white-space:normal}
+.note{color:var(--hint);font-size:12.5px;margin:7px 14px 0}
+.tlist{display:flex;flex-wrap:wrap;gap:8px;margin-bottom:12px}
+.tchip{display:flex;align-items:center;gap:6px;background:var(--soft);border-radius:999px;padding:7px 8px 7px 13px;font-weight:600}
+.tchip button{border:0;background:var(--line);border-radius:50%;width:22px;height:22px;line-height:20px;padding:0;font-size:13px}
+.addtime{display:flex;gap:8px}
+.addtime button{flex:none;border:0;border-radius:10px;background:var(--accent);color:var(--accent-text);padding:0 16px;font-weight:600}
+#fallback{position:fixed;left:14px;right:14px;bottom:14px;border:0;border-radius:12px;padding:15px;background:var(--accent);color:var(--accent-text);font-weight:650;display:none}
+.hide{display:none!important}
+.mini{font-size:12.5px;color:var(--hint);margin:12px 0 7px 2px}
+</style>
+</head>
+<body>
+<div id="app"></div>
+<button id="fallback" onclick="save()">Save changes</button>
+<script>
+"use strict";
+const tg = window.Telegram && window.Telegram.WebApp;
+const inTg = !!(tg && tg.initData);
+
+// Keep in sync with TEMPLATES in stretchbot.py (schedule fields only; exercises live in the bot)
+const TPL = {
+  stretch:{n:"Stretch",e:"🧘",m:"every",ev:60,pd:4,w:["09:00","18:00"],t:["10:00"],ne:5,blurb:"Neck, back, hips"},
+  workout:{n:"Workout",e:"💪",m:"times",ev:60,pd:1,w:["09:00","18:00"],t:["17:30"],ne:10,blurb:"Squats, push-ups, plank"},
+  water:{n:"Water",e:"💧",m:"every",ev:90,pd:8,w:["08:00","20:00"],t:["10:00"],ne:10,blurb:"Drink a glass"},
+  eyes:{n:"Eye break",e:"👀",m:"every",ev:60,pd:6,w:["10:00","19:00"],t:["10:00"],ne:5,blurb:"20-20-20 rule"},
+  posture:{n:"Posture",e:"🪑",m:"every",ev:90,pd:5,w:["09:00","18:00"],t:["10:00"],ne:5,blurb:"Sit tall, shoulders down"},
+  walk:{n:"Walk",e:"🚶",m:"spread",ev:120,pd:3,w:["11:00","17:00"],t:["10:00"],ne:10,blurb:"5-minute walk"},
+  breathe:{n:"Breathe",e:"🌬",m:"times",ev:60,pd:2,w:["09:00","18:00"],t:["12:30","16:30"],ne:5,blurb:"Box breathing"},
+  custom:{n:"",e:"🔔",m:"spread",ev:60,pd:3,w:["10:00","18:00"],t:["10:00"],ne:5,blurb:"Anything you like"},
+};
+const EVERY = [20,30,45,60,90,120,180];
+const NAGS = [1,2,3,5,10,15,30];
+const MAXN = [0,3,6,12];
+const WEEK = [6,0,1,2,3,4,5];               // Python weekday numbers, Sunday first
+const WK_LET = {6:"S",0:"M",1:"T",2:"W",3:"T",4:"F",5:"S"};
+const WK_NAME = {0:"Mon",1:"Tue",2:"Wed",3:"Thu",4:"Fri",5:"Sat",6:"Sun"};
+const WINDOWS = [["Work 9–18","09:00","18:00"],["Day 8–21","08:00","21:00"],["Early 7–16","07:00","16:00"],["Late 12–22","12:00","22:00"]];
+
+// ── data in / out ──
+function decode(){
+  const d = new URLSearchParams(location.search).get("d");
+  if(!d) return {v:0,q:["22:00","07:00"],r:[{id:"demo",tpl:"stretch",n:"Stretch",e:"🧘",on:true,m:"every",ev:60,pd:4,w:["09:00","18:00"],t:["10:00"],d:[0,1,2,3,4,5,6],ne:5,mx:0,ni:14}],demo:true};
+  const b = atob(d.replace(/-/g,"+").replace(/_/g,"/"));
+  return JSON.parse(new TextDecoder().decode(Uint8Array.from(b,c=>c.charCodeAt(0))));
+}
+let S;
+try{ S = decode(); }catch(e){ document.body.innerHTML = "<p style='padding:20px'>Couldn't read your settings. Close this and tap ⚙️ Edit reminders again.</p>"; throw e; }
+const ORIG = JSON.stringify(S);
+let view = {name:"home"}, newCount = 0;
+
+// ── schedule maths (mirror of effective_times in stretchbot.py) ──
+const toMin = s => { const [h,m] = s.split(":").map(Number); return h*60+m; };
+const toHM = m => { m = ((Math.round(m)%1440)+1440)%1440; return String(Math.floor(m/60)).padStart(2,"0")+":"+String(m%60).padStart(2,"0"); };
+function times(r){
+  if(r.m==="times") return [...new Set(r.t)].sort();
+  const a = toMin(r.w[0]), b = toMin(r.w[1]);
+  if(r.m==="every"){ const s = Math.max(5,r.ev), out=[]; for(let t=a;t<=b;t+=s) out.push(toHM(t)); return out; }
+  const n = Math.max(1,r.pd); if(n===1||b<=a) return [toHM(a)];
+  const step=(b-a)/(n-1), set=new Set();
+  for(let i=0;i<n;i++) set.add(toHM(Math.floor((a+i*step)/5+0.5)*5));
+  return [...set].sort();
+}
+function dur(m){ if(m<60) return m+" min"; const h=Math.floor(m/60), r=m%60; return r===0? h+"h" : r===30? h+"½h" : h+"h"+String(r).padStart(2,"0"); }
+function daysLabel(d){
+  const s = new Set(d);
+  if(s.size===7) return "every day";
+  if(s.size===5 && [6,0,1,2,3].every(x=>s.has(x))) return "Sun–Thu";
+  if(s.size===5 && [0,1,2,3,4].every(x=>s.has(x))) return "Mon–Fri";
+  return WEEK.filter(x=>s.has(x)).map(x=>WK_NAME[x]).join(", ");
+}
+function when(r){
+  const w = r.w[0]+"–"+r.w[1];
+  if(r.m==="every") return "Every "+dur(r.ev)+" · "+w;
+  if(r.m==="spread") return r.pd+"× a day · "+w;
+  const t = times(r); return "At "+(t.length<=3? t.join(", ") : t.length+" set times");
+}
+const esc = s => String(s).replace(/[&<>"']/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]));
+
+// ── views ──
+function home(){
+  const rows = S.r.map((r,i)=>`
+    <div class="row ${r.on?"":"off"}">
+      <button class="row" style="padding:0;min-height:0;flex:1;min-width:0" onclick="go('edit',${i})">
+        <span class="emo">${esc(r.e)}</span>
+        <span class="grow"><div class="title">${esc(r.n||"Untitled")}</div>
+        <div class="sub">${esc(when(r))}${r.m==="spread"?"":" · "+times(r).length+"×/day"}</div></span>
+        <span class="chev">›</span>
+      </button>
+      <button class="sw ${r.on?"on":""}" aria-label="On/off" onclick="toggle(${i})"></button>
+    </div>`).join("");
+  const total = S.r.filter(r=>r.on).reduce((n,r)=>n+times(r).length,0);
+  const q = S.q.length===2;
+  return `
+    <h1>Reminders</h1>
+    <p class="lead">${total} reminder${total===1?"":"s"} a day · tap one to change it</p>
+    <div class="sec">Your reminders</div>
+    <div class="card">${rows}
+      <button class="row addrow" onclick="go('add')"><span class="emo">＋</span><span class="grow">Add reminder</span></button>
+    </div>
+    <div class="sec">Quiet hours</div>
+    <div class="card">
+      <div class="row"><span class="emo">🌙</span><span class="grow"><div class="title">Quiet hours</div>
+        <div class="sub">Nothing fires or nags in this window</div></span>
+        <button class="sw ${q?"on":""}" onclick="quietToggle()"></button></div>
+      ${q?`<div class="pad" style="padding-top:2px"><div class="hours" style="margin:0">
+        <div><div class="lbl">From</div><input type="time" value="${S.q[0]}" onchange="S.q[0]=this.value;changed()"></div>
+        <div><div class="lbl">Until</div><input type="time" value="${S.q[1]}" onchange="S.q[1]=this.value;changed()"></div>
+      </div></div>`:""}
+    </div>
+    <p class="note">Exercises, pause and stats live in the chat. Changes are saved for all your linked accounts.</p>`;
+}
+
+function edit(r){
+  const t = times(r);
+  const seg = (m,l)=>`<button class="${r.m===m?"on":""}" onclick="setR('m','${m}')">${l}</button>`;
+  let how = "";
+  if(r.m==="every"){
+    how = `<div class="big" id="bigv">Every ${dur(r.ev)}</div>
+      <input type="range" min="5" max="240" step="5" value="${Math.min(r.ev,240)}" oninput="slide(this.value)">
+      <div class="chips">${EVERY.map(m=>`<button class="chip ${r.ev===m?"on":""}" onclick="setR('ev',${m})">${dur(m)}</button>`).join("")}</div>`;
+  } else if(r.m==="spread"){
+    how = `<div class="stepper"><button onclick="setR('pd',Math.max(1,cur().pd-1))">−</button>
+      <div class="val">${r.pd}<div style="font-size:13px;color:var(--hint);font-weight:500">times a day</div></div>
+      <button onclick="setR('pd',Math.min(24,cur().pd+1))">+</button></div>
+      <p class="note" style="margin:10px 0 0;text-align:center">Spread evenly across your active hours</p>`;
+  } else {
+    how = `<div class="tlist">${t.map(x=>`<span class="tchip">${x}<button onclick="delTime('${x}')" aria-label="Remove">✕</button></span>`).join("")}</div>
+      <div class="addtime"><input type="time" id="newt" value="12:00"><button onclick="addTime()">Add</button></div>`;
+  }
+  const hours = r.m==="times" ? "" : `
+    <div class="sec">Active hours</div>
+    <div class="card"><div class="pad">
+      <div class="hours">
+        <div><div class="lbl">From</div><input type="time" value="${r.w[0]}" onchange="setWin(0,this.value)"></div>
+        <div><div class="lbl">Until</div><input type="time" value="${r.w[1]}" onchange="setWin(1,this.value)"></div>
+      </div>
+      <div class="chips">${WINDOWS.map(([l,a,b])=>`<button class="chip ${r.w[0]===a&&r.w[1]===b?"on":""}" onclick="setR('w',['${a}','${b}'])">${l}</button>`).join("")}</div>
+    </div></div>`;
+  return `
+    <h1 id="etitle">${esc(r.e)} ${esc(r.n||"New reminder")}</h1>
+    <p class="lead">${t.length}× a day${r.m!=="times"?" · "+r.w[0]+"–"+r.w[1]:""} · ${daysLabel(r.d)}</p>
+    <div class="sec">Name</div>
+    <div class="card"><div class="pad name">
+      <input type="text" value="${esc(r.e)}" maxlength="8" oninput="cur().e=this.value||'🔔';retitle()" aria-label="Emoji">
+      <input type="text" value="${esc(r.n)}" maxlength="30" placeholder="Reminder name" oninput="cur().n=this.value;retitle()">
+    </div>
+    <div class="row" style="border-top:1px solid var(--line)"><span class="grow"><div class="title">On</div>
+      <div class="sub">${r.on?"Reminding you":"Paused — won't fire"}</div></span>
+      <button class="sw ${r.on?"on":""}" onclick="setR('on',!cur().on)"></button></div>
+    </div>
+
+    <div class="sec">How often</div>
+    <div class="card"><div class="pad">
+      <div class="seg">${seg("every","Every…")}${seg("spread","Times a day")}${seg("times","Set times")}</div>
+      <div style="margin-top:12px">${how}</div>
+    </div>
+    <div class="preview" id="prev"><b>${t.length} reminder${t.length===1?"":"s"} a day</b><div class="t">${t.join(" · ")}</div></div>
+    </div>
+    ${hours}
+
+    <div class="sec">Days</div>
+    <div class="card"><div class="pad">
+      <div class="days">${WEEK.map(d=>`<button class="day ${r.d.includes(d)?"on":""}" onclick="toggleDay(${d})" aria-label="${WK_NAME[d]}">${WK_LET[d]}</button>`).join("")}</div>
+      <div class="chips" style="margin-top:12px">
+        <button class="chip ${daysLabel(r.d)==="every day"?"on":""}" onclick="setR('d',[0,1,2,3,4,5,6])">Every day</button>
+        <button class="chip ${daysLabel(r.d)==="Sun–Thu"?"on":""}" onclick="setR('d',[0,1,2,3,6])">Sun–Thu</button>
+        <button class="chip ${daysLabel(r.d)==="Mon–Fri"?"on":""}" onclick="setR('d',[0,1,2,3,4])">Mon–Fri</button>
+      </div>
+    </div></div>
+
+    <div class="sec">Repeat until done</div>
+    <div class="card"><div class="pad">
+      <div class="mini" style="margin-top:0">If nobody taps Done or Snooze, remind again every</div>
+      <div class="chips">${NAGS.map(n=>`<button class="chip ${r.ne===n?"on":""}" onclick="setR('ne',${n})">${n} min</button>`).join("")}</div>
+      <div class="mini">Give up after</div>
+      <div class="chips">${MAXN.map(n=>`<button class="chip ${r.mx===n?"on":""}" onclick="setR('mx',${n})">${n?n+" nags":"Never"}</button>`).join("")}</div>
+    </div></div>
+    ${r.ni!=null?`<p class="note">📝 ${r.ni} exercise${r.ni===1?"":"s"} — edit them in the chat: 📋 Reminders → ${esc(r.n)} → Exercises.</p>`:`<p class="note">📝 Comes with ${r.tpl==="custom"?"no exercises yet — add some in the chat":"its default exercises"}.</p>`}
+
+    <div class="card" style="margin-top:22px"><button class="danger" onclick="del()">Delete reminder</button></div>`;
+}
+
+function add(){
+  return `<h1>Add reminder</h1><p class="lead">Each comes with exercises and sensible hours — change anything next.</p>
+  <div class="grid" style="margin-top:14px">${Object.entries(TPL).map(([k,t])=>`
+    <button class="tile" onclick="create('${k}')"><div class="emo">${t.e}</div>
+    <div class="title">${k==="custom"?"Custom":t.n}</div><div class="sub">${t.blurb}</div></button>`).join("")}</div>`;
+}
+
+// ── actions ──
+const cur = () => S.r[view.i];
+function haptic(){ try{ tg && tg.HapticFeedback && tg.HapticFeedback.selectionChanged(); }catch(e){} }
+function go(name,i){ view={name,i}; render(); window.scrollTo(0,0); }
+function setR(k,v){ cur()[k]=v; haptic(); changed(); }
+function toggle(i){ S.r[i].on=!S.r[i].on; haptic(); changed(); }
+function toggleDay(d){ const r=cur(); if(r.d.includes(d)){ if(r.d.length===1) return toast("Keep at least one day"); r.d=r.d.filter(x=>x!==d);} else r.d=[...r.d,d].sort(); haptic(); changed(); }
+function setWin(i,v){ const r=cur(), w=[...r.w]; w[i]=v; if(toMin(w[1])<=toMin(w[0])){ toast("'Until' must be after 'From'"); return render(); } r.w=w; changed(); }
+function slide(v){ const r=cur(); r.ev=+v; document.getElementById("bigv").textContent="Every "+dur(r.ev);
+  document.querySelectorAll(".chip").forEach(c=>{ if(c.getAttribute("onclick")&&c.getAttribute("onclick").startsWith("setR('ev'")) c.classList.toggle("on", c.getAttribute("onclick")===`setR('ev',${r.ev})`); });
+  updatePreview(); updateMain(); }
+function updatePreview(){ const p=document.getElementById("prev"); if(!p) return; const t=times(cur());
+  p.innerHTML=`<b>${t.length} reminder${t.length===1?"":"s"} a day</b><div class="t">${t.join(" · ")}</div>`; }
+function addTime(){ const v=document.getElementById("newt").value; if(!v) return; const r=cur();
+  if(r.t.length>=24) return toast("That's the maximum (24)"); r.t=[...new Set([...r.t,v])].sort(); haptic(); changed(); }
+function delTime(x){ const r=cur(); if(r.t.length<=1) return toast("Keep at least one time"); r.t=r.t.filter(t=>t!==x); haptic(); changed(); }
+function retitle(){ const r=cur(); document.getElementById("etitle").textContent=(r.e||"🔔")+" "+(r.n||"New reminder"); updateMain(); }
+function quietToggle(){ S.q = S.q.length===2? [] : ["22:00","07:00"]; haptic(); changed(); }
+function create(k){
+  if(S.r.length>=12) return toast("12 reminders is the maximum");
+  const t=TPL[k];
+  S.r.push({id:"new"+(++newCount),tpl:k,n:t.n,e:t.e,on:true,m:t.m,ev:t.ev,pd:t.pd,w:[...t.w],t:[...t.t],d:[0,1,2,3,4,5,6],ne:t.ne,mx:0});
+  go("edit",S.r.length-1);
+  if(k==="custom") setTimeout(()=>{ const i=document.querySelectorAll(".name input")[1]; i&&i.focus(); },50);
+}
+function del(){
+  const r=cur(), doIt=()=>{ S.r.splice(view.i,1); go("home"); };
+  if(tg && tg.showConfirm && inTg) tg.showConfirm(`Delete ${r.n||"this reminder"}?`, ok=>ok&&doIt()); else if(confirm(`Delete ${r.n}?`)) doIt();
+}
+function toast(m){ if(tg && tg.showAlert && inTg) tg.showAlert(m); else alert(m); }
+function changed(full=true){ if(full) render(); else updateMain(); }
+
+// ── save ──
+function payload(){
+  return JSON.stringify({v:S.v,q:S.q,r:S.r.map(r=>({id:r.id,tpl:r.tpl,n:(r.n||"").trim()||TPL[r.tpl]?.n||"Reminder",e:r.e,on:r.on,m:r.m,ev:r.ev,pd:r.pd,w:r.w,t:r.t,d:r.d,ne:r.ne,mx:r.mx}))});
+}
+function save(){
+  if(S.r.some(r=>!(r.n||"").trim())) { toast("Give every reminder a name"); return; }
+  const p = payload();
+  if(new TextEncoder().encode(p).length>4000){ toast("Too many settings to save at once — remove a reminder or some set times."); return; }
+  if(inTg) tg.sendData(p); else { window.__saved=p; document.getElementById("fallback").textContent="Saved (preview mode)"; }
+}
+function updateMain(){
+  const dirty = JSON.stringify(S)!==ORIG;
+  if(inTg){ const mb=tg.MainButton; mb.setText("Save changes"); dirty? mb.show() : mb.hide();
+    try{ dirty? tg.enableClosingConfirmation() : tg.disableClosingConfirmation(); }catch(e){} }
+  else document.getElementById("fallback").style.display = dirty? "block":"none";
+}
+
+function render(){
+  const app=document.getElementById("app");
+  if(view.name==="edit" && !cur()) view={name:"home"};
+  app.innerHTML = view.name==="home"? home() : view.name==="add"? add() : edit(cur());
+  if(inTg){ view.name==="home"? tg.BackButton.hide() : tg.BackButton.show(); }
+  updateMain();
+}
+
+if(inTg){
+  tg.ready(); tg.expand();
+  try{ tg.setHeaderColor("secondary_bg_color"); tg.setBackgroundColor("secondary_bg_color"); }catch(e){}
+  tg.MainButton.onClick(save);
+  tg.BackButton.onClick(()=>go("home"));
+}
+render();
+</script>
+</body>
+</html>
