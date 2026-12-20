@@ -287,9 +287,13 @@ function create(k){
 }
 function del(){
   const r=cur(), doIt=()=>{ S.r.splice(view.i,1); go("home"); };
-  if(tg && tg.showConfirm && inTg) tg.showConfirm(`Delete ${r.n||"this reminder"}?`, ok=>ok&&doIt()); else if(confirm(`Delete ${r.n}?`)) doIt();
+  const q = `Delete ${r.n||"this reminder"}?`;
+  if(inTg && tgv("6.2")){ try{ tg.showConfirm(q, ok=>ok&&doIt()); return; }catch(e){} }
+  if(confirm(q)) doIt();
 }
-function toast(m){ if(tg && tg.showAlert && inTg) tg.showAlert(m); else alert(m); }
+function toast(m){ if(inTg && tgv("6.2")){ try{ tg.showAlert(m); return; }catch(e){} } alert(m); }
+function tgv(v){ try{ return tg.isVersionAtLeast(v); }catch(e){ return false; } }
+const nativeBack = () => inTg && tgv("6.1");
 function changed(full=true){ if(full) render(); else updateMain(); }
 
 // ── save ──
@@ -315,7 +319,8 @@ function render(){
   const app=document.getElementById("app");
   if(view.name==="edit" && !cur()) view={name:"home"};
   app.innerHTML = view.name==="home"? home() : view.name==="add"? add() : edit(cur());
-  if(inTg){ view.name==="home"? tg.BackButton.hide() : tg.BackButton.show(); }
+  if(view.name!=="home" && !nativeBack()) app.insertAdjacentHTML("afterbegin", `<button class="chip" style="margin:0 0 10px 2px" onclick="go('home')">‹ Back</button>`);
+  if(nativeBack()){ view.name==="home"? tg.BackButton.hide() : tg.BackButton.show(); }
   updateMain();
 }
 
@@ -323,7 +328,7 @@ if(inTg){
   tg.ready(); tg.expand();
   try{ tg.setHeaderColor("secondary_bg_color"); tg.setBackgroundColor("secondary_bg_color"); }catch(e){}
   tg.MainButton.onClick(save);
-  tg.BackButton.onClick(()=>go("home"));
+  if(nativeBack()) tg.BackButton.onClick(()=>go("home"));
 }
 render();
 </script>
