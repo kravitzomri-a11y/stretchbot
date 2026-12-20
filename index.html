@@ -86,7 +86,9 @@ input:focus{box-shadow:0 0 0 2px var(--accent)}
 <script>
 "use strict";
 const tg = window.Telegram && window.Telegram.WebApp;
-const inTg = !!(tg && tg.initData);
+// Opened from the chat's keyboard button, Telegram gives NO initData (by design) — only sendData.
+// So detect Telegram by its platform/version instead (outside Telegram, platform is "unknown").
+const inTg = !!(tg && (tg.initData || (tg.platform && tg.platform !== "unknown") || /tgWebApp/.test(location.hash)));
 
 // Keep in sync with TEMPLATES in stretchbot.py (schedule fields only; exercises live in the bot)
 const TPL = {
@@ -298,7 +300,9 @@ function save(){
   if(S.r.some(r=>!(r.n||"").trim())) { toast("Give every reminder a name"); return; }
   const p = payload();
   if(new TextEncoder().encode(p).length>4000){ toast("Too many settings to save at once — remove a reminder or some set times."); return; }
-  if(inTg) tg.sendData(p); else { window.__saved=p; document.getElementById("fallback").textContent="Saved (preview mode)"; }
+  if(!inTg){ window.__saved=p; toast("Preview only — open this from ⚙️ Edit reminders in the bot chat to save."); return; }
+  try{ tg.sendData(p); }
+  catch(e){ toast("Couldn't send — please open this screen from the ⚙️ Edit reminders button at the bottom of the bot chat."); }
 }
 function updateMain(){
   const dirty = JSON.stringify(S)!==ORIG;
